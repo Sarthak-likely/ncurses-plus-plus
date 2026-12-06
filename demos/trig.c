@@ -12,7 +12,7 @@
  *   gcc -std=gnu11 -O2 -Wall -Wextra -o trig trig.c termui.c -lm
  */
 #define NCURSESPP_IMPLEMENTATION
-#include "ncursespp.h"
+#include "../ncursespp.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>

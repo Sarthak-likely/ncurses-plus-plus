@@ -1,5 +1,5 @@
 #define NCURSESPP_IMPLEMENTATION
-#include "ncursespp.h"
+#include "../ncursespp.h"
 #include <math.h>
 #include <stdio.h>
 #include <string.h>

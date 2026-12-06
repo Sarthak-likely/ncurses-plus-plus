@@ -21,7 +21,7 @@ Include the header for the API. In **exactly one** translation unit, define
 ```
 
 Every other file just does `#include "ncursespp.h"`. Build the demo with
-`gcc -std=gnu11 -O2 -Wall -Wextra -lm -o demo demo.c` (no separate `.c`).
+`gcc -std=gnu11 -O2 -Wall -Wextra -lm -I. -o demo demos/demo.c` (no separate `.c`).
 
 ## API coverage
 
@@ -157,10 +157,10 @@ exactly as in ncurses.
 
 ```sh
 # gcc (link libm for the eased equations) - a single TU, no extra .c
-gcc -std=gnu11 -O2 -Wall -Wextra -lm -o demo demo.c
+gcc -std=gnu11 -O2 -Wall -Wextra -lm -I. -o demo demos/demo.c
 
 # tcc
-tcc -std=gnu11 -O2 -Wall -Wextra -lm -o demo demo.c
+tcc -std=gnu11 -O2 -Wall -Wextra -lm -I. -o demo demos/demo.c
 ```
 
 Notes:
@@ -203,7 +203,7 @@ frame cost split into build vs. `doupdate` flush, cells per frame, and a
 0–100 smoothness score) is shown at the end and printed to stdout on exit.
 
 ```sh
-gcc -std=gnu11 -O2 -Wall -Wextra -o stress stress.c -lm
+gcc -std=gnu11 -O2 -Wall -Wextra -I. -o stress demos/stress.c -lm
 ./stress              # levels 1..10, 6 s each (uncapped fps)
 ./stress -l 10        # only level 10
 ./stress -s 3 -e 8 -d 10 -c   # levels 3..8, 10 s each, 60 fps cap
@@ -223,7 +223,7 @@ Unicode half-blocks (two vertical samples per cell):
 - **Complex shapes:** 3D cross, linked rings, gyroid, Menger sponge, and drilled cube.
 
 ```sh
-gcc -std=gnu11 -O2 -Wall -Wextra -o stress3d stress3d.c -lm
+gcc -std=gnu11 -O2 -Wall -Wextra -I. -o stress3d demos/stress3d.c -lm
 ./stress3d             # starts in Mandelbulb mode
 ./stress3d --list      # prints all 20 scene names
 ./stress3d sponge      # starts with the Menger sponge
@@ -265,7 +265,7 @@ features a static gradient title, star-field sky, perspective floor grid, eased
 movement, a sweeping scanline, and a pulsing exit beacon.
 
 ```sh
-gcc -std=gnu11 -O2 -Wall -Wextra -o maze3d maze3d.c -lm
+gcc -std=gnu11 -O2 -Wall -Wextra -I. -o maze3d demos/maze3d.c -lm
 ./maze3d
 ```
 

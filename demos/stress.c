@@ -32,7 +32,7 @@
  * Keys: q/Esc quit · n/Space/→ next level · c toggle 60 fps cap
  */
 #define NCURSESPP_IMPLEMENTATION
-#include "ncursespp.h"
+#include "../ncursespp.h"
 #include <math.h>
 #include <stdarg.h>
 #include <stdio.h>

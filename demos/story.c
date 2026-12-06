@@ -6,7 +6,7 @@
  * Keys : →/Space/Enter next scene, ← previous, q/Esc quit.
  */
 #define NCURSESPP_IMPLEMENTATION
-#include "ncursespp.h"
+#include "../ncursespp.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>

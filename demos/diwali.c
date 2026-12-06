@@ -10,7 +10,7 @@
  */
 #define _POSIX_C_SOURCE 200809L
 #define NCURSESPP_IMPLEMENTATION
-#include "ncursespp.h"
+#include "../ncursespp.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

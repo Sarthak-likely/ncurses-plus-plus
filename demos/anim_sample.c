@@ -15,7 +15,7 @@
  *   tcc -std=gnu11 -O2 -Wall -Wextra -lm -o anim_sample anim_sample.c termui.c
  */
 #define NCURSESPP_IMPLEMENTATION
-#include "ncursespp.h"
+#include "../ncursespp.h"
 #include <stdio.h>
 #include <string.h>
 

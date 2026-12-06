@@ -20,8 +20,7 @@ terminal directly with:
 | File | Role |
 |------|------|
 | `ncursespp.h` | Single-file library. Public API (ncurses core + wide-char + panel + menu + form) plus the full implementation, emitted when `NCURSESPP_IMPLEMENTATION` is defined. Internal statics are namespaced with per-library prefixes (`ncp_`, `ncpan_`, `ncmen_`, `ncfor_`) so they can never collide with application code. |
-| `demo.c` | Interactive showcase. **The canonical example of correct usage.** |
-| `demo.c` | Interactive showcase. **The canonical example of correct usage.** |
+| `demos/demo.c` | Interactive showcase. **The canonical example of correct usage.** |
 | `README.md` | End-user build/usage. |
 | `LLM.md` | This file. |
 
@@ -212,12 +211,12 @@ doupdate();            /* ONE write per frame */
 
 ```sh
 # both compilers must succeed warning-free
-gcc -std=gnu11 -O2 -Wall -Wextra -lm -o /tmp/demo_gcc demo.c
-tcc -std=gnu11 -O2 -Wall -Wextra -lm -o /tmp/demo_tcc demo.c
+gcc -std=gnu11 -O2 -Wall -Wextra -lm -I. -o /tmp/demo_gcc demos/demo.c
+tcc -std=gnu11 -O2 -Wall -Wextra -lm -I. -o /tmp/demo_tcc demos/demo.c
 
 # ASan/UBSan
 gcc -std=gnu11 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
-    -Wall -Wextra -lm -o /tmp/demo_asan demo.c
+    -Wall -Wextra -lm -I. -o /tmp/demo_asan demos/demo.c
 ```
 
 Run the demo under a pseudo-terminal and greet for problems:

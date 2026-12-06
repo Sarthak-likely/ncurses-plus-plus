@@ -4,7 +4,7 @@
  * Build: gcc -std=gnu11 -O2 -Wall -Wextra -o maze3d maze3d.c termui.c -lm
  */
 #define NCURSESPP_IMPLEMENTATION
-#include "ncursespp.h"
+#include "../ncursespp.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>

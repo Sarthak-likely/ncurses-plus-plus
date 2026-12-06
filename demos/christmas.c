@@ -15,7 +15,7 @@
  */
 #define _POSIX_C_SOURCE 200809L
 #define NCURSESPP_IMPLEMENTATION
-#include "ncursespp.h"
+#include "../ncursespp.h"
 #include "christmas_wav.h"   /* embedded carol WAV (8000 Hz) */
 #include "outro_noise_wav.h" /* embedded outro pink noise WAV (8000 Hz) */
 
