@@ -1,8 +1,8 @@
 # LLM.md — Operating Manual for AI Coding Agents
 
 This file is written for AI coding agents (Claude Code, Codex, OpenCode,
-Cursor, etc.) that are asked to modify or extend **ncurses++** (`termui.h` /
-`termui.c` / `demo.c`). Read it before editing. It encodes the non-obvious
+Cursor, etc.) that are asked to modify or extend **ncurses++**
+(`ncursespp.h` / `demo.c`). Read it before editing. It encodes the non-obvious
 design decisions, hard constraints, and testing procedure that keep the
 project correct.
 
@@ -19,8 +19,8 @@ terminal directly with:
 
 | File | Role |
 |------|------|
-| `termui.h` | Public API. Types, `KEY_*` / `A_*` / `COLOR_*` constants, window/color/input/extension/decl prototypes + documentation comments. |
-| `termui.c` | Everything: raw mode, UTF-8 decoder, cell grid, diff renderer, input parser (keyboard/mouse/focus/resize), resize handler, and the modern extensions (truecolor, markup, overlay windows, widgets, animation). |
+| `ncursespp.h` | Single-file library. Public API (ncurses core + wide-char + panel + menu) plus the full implementation, emitted when `NCURSESPP_IMPLEMENTATION` is defined. Internal statics are namespaced with per-library prefixes (`ncp_`, `ncpan_`, `ncmen_`) so they can never collide with application code. |
+| `demo.c` | Interactive showcase. **The canonical example of correct usage.** |
 | `demo.c` | Interactive showcase. **The canonical example of correct usage.** |
 | `README.md` | End-user build/usage. |
 | `LLM.md` | This file. |
@@ -53,7 +53,7 @@ terminal directly with:
 
 ## 3. Architecture & mental model
 
-### Cell model (internal, in `termui.c`)
+### Cell model (internal, in the implementation section of `ncursespp.h`)
 ```c
 typedef struct Cell {
     uint32_t cp;        /* codepoint; 0 = empty, 0xFFFFFFFF = wide-right */
@@ -212,12 +212,12 @@ doupdate();            /* ONE write per frame */
 
 ```sh
 # both compilers must succeed warning-free
-gcc -std=gnu11 -O2 -Wall -Wextra -lm -o /tmp/demo_gcc demo.c termui.c
-tcc -std=gnu11 -O2 -Wall -Wextra -lm -o /tmp/demo_tcc demo.c termui.c
+gcc -std=gnu11 -O2 -Wall -Wextra -lm -o /tmp/demo_gcc demo.c
+tcc -std=gnu11 -O2 -Wall -Wextra -lm -o /tmp/demo_tcc demo.c
 
 # ASan/UBSan
 gcc -std=gnu11 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
-    -Wall -Wextra -lm -o /tmp/demo_asan demo.c termui.c
+    -Wall -Wextra -lm -o /tmp/demo_asan demo.c
 ```
 
 Run the demo under a pseudo-terminal and greet for problems:

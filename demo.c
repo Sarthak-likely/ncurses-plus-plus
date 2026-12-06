@@ -12,9 +12,8 @@
  *   gcc -std=gnu11 -O2 -Wall -Wextra -o demo demo.c termui.c
  *   tcc -std=gnu11 -O2 -Wall -Wextra -o demo demo.c termui.c
  */
-
-#include "termui.h"
-
+#define NCURSESPP_IMPLEMENTATION
+#include "ncursespp.h"
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
