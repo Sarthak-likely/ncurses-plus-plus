@@ -1,35 +1,79 @@
 # ncurses++ — a zero-dependency C11 terminal UI library
 
-`termui.h` + `termui.c` form a lightweight, modern drop-in replacement for a
-useful subset of `ncurses(3)`. It talks to the terminal directly with POSIX
+`termui.h` + `termui.c` form a lightweight, modern, **source-compatible
+re-implementation of the ncurses(3X) API** (narrow + wide-character
+"ncursesw" interfaces). It talks to the terminal directly with POSIX
 `<termios.h>`, `<sys/ioctl.h>`, `<poll.h>`, and VT100/xterm ANSI escape
-sequences — **no terminfo, no libncurses, no external dependencies**.
+sequences — **no terminfo database, no libncurses, no external dependencies**.
+
+The convenience headers `curses.h` / `ncurses.h` simply include `termui.h`.
 
 `demo.c` is an interactive showcase application.
 
-## Features
+## API coverage
 
-- **Lifecycle & terminal mode** — `initscr`/`endwin`, `raw`/`cbreak`,
-  `noecho`/`echo`, `keypad`, `nodelay`, `timeout`, `curs_set`.
-  `initscr` saves the original `termios`, enters raw/non-canonical mode,
-  switches to the alternate screen buffer (`ESC[?1049h`), hides the cursor,
-  installs `SIGINT`/`SIGTERM`/`SIGWINCH` handlers, and queries size via
-  `TIOCGWINSZ`.
-- **Windows** — global `stdscr`, `LINES`, `COLS`; `newwin`, `delwin`,
-  `wrefresh`/`wnoutrefresh`/`doupdate`, `werase`/`wclear`,
-  `wmove`/`move`.
+The header implements ~500 functions across the full ncurses core:
+
+- **Lifecycle & terminal mode** — `initscr`/`endwin`/`isendwin`,
+  `raw`/`cbreak`/`nocbreak`/`noraw`, `echo`/`noecho`, `nl`/`nonl`,
+  `keypad`, `nodelay`, `timeout`/`wtimeout`, `halfdelay`, `notimeout`,
+  `curs_set`, `meta`, `intrflush`, `typeahead`, `qiflush`/`noqiflush`,
+  `flushinp`, `savetty`/`resetty`, `def_prog_mode`/`def_shell_mode`/
+  `reset_prog_mode`/`reset_shell_mode`, `newterm`/`set_term`/`delscreen`,
+  `resizeterm`/`resize_term`, `ripoffline`, `napms`, `curses_version`,
+  `use_env`/`use_tioctl`/`filter`.
+- **Windows, sub-windows, pads** — `stdscr`/`curscr`/`newscr`,
+  `LINES`/`COLS`; `newwin`, `delwin`, `subwin`, `derwin`, `mvderwin`,
+  `dupwin`, `mvwin`, `wresize`, `newpad`, `subpad`, `prefresh`,
+  `pnoutrefresh`, `pechochar`, `overlay`, `overwrite`, `copywin`,
+  `wnoutrefresh`/`wrefresh`/`refresh`/`doupdate`, `touchwin`/`touchline`/
+  `untouchwin`/`wtouchln`/`redrawwin`/`wredrawln`,
+  `is_linetouched`/`is_wintouched`, scrolling regions
+  `setscrreg`/`wsetscrreg`/`scrl`/`wscrl`/`scroll`, options
+  `scrollok`/`leaveok`/`idlok`/`idcok`/`immedok`/`clearok`/`syncok`,
+  and the opaque accessors (`getyx`, `getmaxyx`, `getbegyx`, `getparyx`,
+  `getcury`, `is_*`, `wgetscrreg`, …).
 - **Drawing (UTF-8 aware)** — `(mv)addch/addstr/printw` + `w`-variants,
-  `box`, `box_rounded` (Unicode `╭─╮│╰╯`), `whline`, `wvline`.
+  `addnstr`, `addchnstr`/`addchstr`, `box`, `box_rounded`, `wborder`/
+  `border`, `whline`/`wvline`/`hline`/`vline` + `mv*` variants,
+  `clrtoeol`/`clrtobot`.
+- **Insertion / deletion** — `insch`, `winsch`, `insstr`/`insnstr`,
+  `delch`, `deleteln`/`insertln`, `insdelln`, `chgat`.
+- **Reading back** — `inch`/`winch`, `inchstr`/`inchnstr`, `instr`/
+  `innstr`, `winstr`/`winnstr`.
 - **Color & attributes** — `start_color`, `init_pair`, `COLOR_PAIR(n)`,
-  `A_*` flags, and a truecolor extension `wset_rgb(win, fg_rgb, bg_rgb)`
-  for 24-bit `0xRRGGBB` colors.
-- **Input** — `getch`/`wgetch` decoding `KEY_UP/DOWN/LEFT/RIGHT/HOME/END/
-  PPAGE/NPAGE/DC/BACKSPACE/ENTER/ESC/F(1..12)/RESIZE/MOUSE`, SGR mouse
-  reporting via `mousemask` + `getmouse(MEVENT*)`, and a poll()-based lone
-  `ESC` disambiguation step.
+  `A_*`/`WA_*` flags, `has_colors`, `can_change_color`, `init_color`,
+  `color_content`, `pair_content`, extended pair/color interfaces,
+  `use_default_colors`, `assume_default_colors`, `alloc_pair`/`find_pair`/
+  `free_pair`, `attr_get`/`attr_on`/`attr_off`/`attr_set`, `color_set`,
+  `standout`/`standend`, `bkgd`/`bkgdset`/`getbkgd`, plus truecolor
+  extensions `wset_rgb`/`wset_fg_rgb`/`wset_bg_rgb`.
+- **Input** — `getch`/`wgetch` decoding `KEY_*` codes (arrows, Home/End,
+  PgUp/PgDn, Insert/Delete, F1..F12, Backspace, Enter, Esc, Resize, Mouse,
+  Focus), `ungetch`, `getstr`/`getnstr`, `scanw`, `has_key`,
+  `define_key`/`key_defined`, `keyname`, `unctrl`, SGR mouse reporting via
+  `mousemask` + `getmouse(MEVENT*)`, `wenclose`, `mouse_trafo`,
+  `has_mouse`, `ungetmouse`, `mouseinterval`.
+- **Wide-character (ncursesw)** — `setcchar`/`getcchar`, `add_wch`/
+  `wadd_wch`, `addwstr`/`waddwstr`, `ins_wch`/`ins_wstr`, `in_wch`/
+  `win_wch`, `inwstr`/`winwstr`, `get_wch`/`wget_wch`, `get_wstr`,
+  `border_set`/`box_set`/`hline_set`/`vline_set`, `bkgrnd` family,
+  `key_name`, `wunctrl`, the `WACS_*` line-drawing set.
+- **Low-level terminfo/termcap emulation** — `setupterm`, `tigetstr`/
+  `tigetnum`/`tigetflag`, `tparm`/`tiparm`, `tputs`/`putp`, `vidput`/
+  `vidattr`, `mvcur`, `tgetent`/`tgetflag`/`tgetnum`/`tgetstr`/`tgoto`.
+- **Misc** — `beep`/`flash`, `baudrate`, `erasechar`/`killchar`,
+  `has_ic`/`has_il`, `longname`/`termname`/`termattrs`/`term_attrs`,
+  `putwin`/`getwin`, `scr_dump`/`scr_restore`/`scr_init`/`scr_set`,
+  soft-label keys (`slk_*`).
 - **Rendering** — double-buffered cell grid (`front` vs `back`); all drawing
   is in-memory; `doupdate()` diffs and emits minimal cursor positioning +
   SGR deltas into one buffer, flushed in a **single `write()` syscall**.
+
+`chtype` is a 64-bit value: low 21 bits carry the character (Unicode code
+point), bits 21–31 the video attributes, bits 32–47 the color-pair number —
+so the classic idiom `waddch(win, 'x' | A_BOLD | COLOR_PAIR(2))` works
+exactly as in ncurses.
 
 ## Modern extensions (beyond ncurses)
 
