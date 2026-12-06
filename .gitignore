@@ -1,0 +1,18 @@
+# Compiled binaries (build via README/LLM.md commands)
+demo
+demo_tcc
+stress
+stress3d
+maze3d
+anim_sample
+christmas
+diwali
+story
+trig
+
+# Build artifacts
+*.o
+*.a
+
+# Misc
+*.log
