@@ -19,7 +19,7 @@ terminal directly with:
 
 | File | Role |
 |------|------|
-| `ncursespp.h` | Single-file library. Public API (ncurses core + wide-char + panel + menu) plus the full implementation, emitted when `NCURSESPP_IMPLEMENTATION` is defined. Internal statics are namespaced with per-library prefixes (`ncp_`, `ncpan_`, `ncmen_`) so they can never collide with application code. |
+| `ncursespp.h` | Single-file library. Public API (ncurses core + wide-char + panel + menu + form) plus the full implementation, emitted when `NCURSESPP_IMPLEMENTATION` is defined. Internal statics are namespaced with per-library prefixes (`ncp_`, `ncpan_`, `ncmen_`, `ncfor_`) so they can never collide with application code. |
 | `demo.c` | Interactive showcase. **The canonical example of correct usage.** |
 | `demo.c` | Interactive showcase. **The canonical example of correct usage.** |
 | `README.md` | End-user build/usage. |

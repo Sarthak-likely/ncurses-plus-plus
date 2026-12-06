@@ -1470,6 +1470,208 @@ int menu_request_by_name(const char *name);
 #endif
 
 /* ================================================================== */
+/* Form library (form.h)                                            */
+/* ================================================================== */
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/* ------------------------------------------------------------------ */
+/* Error codes (shared with menu.h, identical ncurses values)          */
+/* ------------------------------------------------------------------ */
+#ifndef E_OK
+#define E_OK             (0)
+#define E_SYSTEM_ERROR   (-1)
+#define E_BAD_ARGUMENT   (-2)
+#define E_POSTED         (-3)
+#define E_CONNECTED      (-4)
+#define E_BAD_STATE      (-5)
+#define E_NO_ROOM        (-6)
+#define E_NOT_POSTED     (-7)
+#define E_UNKNOWN_COMMAND (-8)
+#define E_NO_MATCH       (-9)
+#define E_NOT_CONNECTED  (-10)
+#define E_REQUEST_DENIED (-11)
+#endif
+
+/* ------------------------------------------------------------------ */
+/* Opaque types                                                        */
+/* ------------------------------------------------------------------ */
+typedef struct _FIELD FIELD;
+typedef struct _FORM FORM;
+typedef struct _FIELDTYPE FIELDTYPE;
+
+/* ------------------------------------------------------------------ */
+/* Field options                                                       */
+/* ------------------------------------------------------------------ */
+#define O_VISIBLE   0x0001u
+#define O_ACTIVE    0x0002u
+#define O_PUBLIC    0x0004u
+#define O_EDIT      0x0008u
+#define O_WRAP      0x0010u
+#define O_BLANK     0x0020u
+#define O_AUTOSKIP  0x0040u
+#define O_NULLOK    0x0080u
+#define O_PASSOK    0x0100u
+#define O_STATIC    0x0200u
+
+/* Justification */
+#define NO_JUSTIFICATION 0
+#define JUSTIFY_LEFT     1
+#define JUSTIFY_CENTER   2
+#define JUSTIFY_RIGHT    3
+
+/* Form options */
+#define O_NL_OVERLOAD  0x0001u
+#define O_BS_OVERLOAD  0x0002u
+
+/* ------------------------------------------------------------------ */
+/* Form driver requests                                                */
+/* ------------------------------------------------------------------ */
+#define REQ_FIRST      0x10000
+#define REQ_NEXT_FIELD (REQ_FIRST + 1)
+#define REQ_PREV_FIELD (REQ_FIRST + 2)
+#define REQ_FIRST_FIELD (REQ_FIRST + 3)
+#define REQ_LAST_FIELD (REQ_FIRST + 4)
+#define REQ_NEXT_CHAR  (REQ_FIRST + 5)
+#define REQ_PREV_CHAR (REQ_FIRST + 6)
+#define REQ_NEXT_LINE  (REQ_FIRST + 7)
+#define REQ_PREV_LINE (REQ_FIRST + 8)
+#define REQ_NEXT_WORD  (REQ_FIRST + 9)
+#define REQ_PREV_WORD (REQ_FIRST + 10)
+#define REQ_BEG_FIELD  (REQ_FIRST + 11)
+#define REQ_END_FIELD  (REQ_FIRST + 12)
+#define REQ_BEG_LINE   (REQ_FIRST + 13)
+#define REQ_END_LINE   (REQ_FIRST + 14)
+#define REQ_LEFT_CHAR  (REQ_FIRST + 15)
+#define REQ_RIGHT_CHAR (REQ_FIRST + 16)
+#define REQ_UP_CHAR    (REQ_FIRST + 17)
+#define REQ_DOWN_CHAR  (REQ_FIRST + 18)
+#define REQ_NEW_LINE   (REQ_FIRST + 19)
+#define REQ_INS_CHAR   (REQ_FIRST + 20)
+#define REQ_INS_LINE   (REQ_FIRST + 21)
+#define REQ_DEL_CHAR   (REQ_FIRST + 22)
+#define REQ_DEL_PREV   (REQ_FIRST + 23)
+#define REQ_DEL_LINE   (REQ_FIRST + 24)
+#define REQ_DEL_WORD   (REQ_FIRST + 25)
+#define REQ_CLR_EOL    (REQ_FIRST + 26)
+#define REQ_CLR_EOF    (REQ_FIRST + 27)
+#define REQ_CLR_FIELD  (REQ_FIRST + 28)
+#define REQ_OVL_MODE   (REQ_FIRST + 29)
+#define REQ_INS_MODE   (REQ_FIRST + 30)
+#define REQ_SCR_FLINE  (REQ_FIRST + 31)
+#define REQ_SCR_BLINE  (REQ_FIRST + 32)
+#define REQ_SCR_FPAGE  (REQ_FIRST + 33)
+#define REQ_SCR_BPAGE  (REQ_FIRST + 34)
+#define REQ_SCR_FCHAR  (REQ_FIRST + 35)
+#define REQ_SCR_BCHAR  (REQ_FIRST + 36)
+#define REQ_SCR_HFLINE (REQ_FIRST + 37)
+#define REQ_SCR_HBLINE (REQ_FIRST + 38)
+#define REQ_SCR_HFHALF (REQ_FIRST + 39)
+#define REQ_SCR_HBHALF (REQ_FIRST + 40)
+#define REQ_VALIDATION (REQ_FIRST + 41)
+#define REQ_NEXT_CHOICE (REQ_FIRST + 42)
+#define REQ_PREV_CHOICE (REQ_FIRST + 43)
+#define REQ_LAST (REQ_FIRST + 43)
+
+/* ------------------------------------------------------------------ */
+/* Built-in field types                                                */
+/* ------------------------------------------------------------------ */
+extern FIELDTYPE *TYPE_ALPHA;
+extern FIELDTYPE *TYPE_ALNUM;
+extern FIELDTYPE *TYPE_ENUM;
+extern FIELDTYPE *TYPE_INTEGER;
+extern FIELDTYPE *TYPE_NUMERIC;
+extern FIELDTYPE *TYPE_REGEXP;
+extern FIELDTYPE *TYPE_IPV4;
+extern FIELDTYPE *TYPE_IPV6;
+
+/* ------------------------------------------------------------------ */
+/* Field routines                                                      */
+/* ------------------------------------------------------------------ */
+FIELD *new_field(int rows, int cols, int frow, int fcol,
+                 int offscreen, int nbuffers);
+void free_field(FIELD *field);
+FIELD *dup_field(FIELD *field, int frow, int fcol);
+FIELD *link_field(FIELD *field, int frow, int fcol);
+int move_field(FIELD *field, int frow, int fcol);
+
+int set_field_type(FIELD *field, FIELDTYPE *type, ...);
+FIELDTYPE *field_type(FIELD *field);
+void *field_arg(FIELD *field);
+
+int field_info(const FIELD *field, int *rows, int *cols,
+               int *frow, int *fcol, int *nrow, int *ncol);
+int dynamic_field_info(const FIELD *field, int *rows, int *cols, int *max);
+int set_max_field(FIELD *field, int max);
+
+int field_just(const FIELD *field);
+int set_field_just(FIELD *field, int just);
+attr_t field_fore(const FIELD *field);
+int set_field_fore(FIELD *field, attr_t fore);
+attr_t field_back(const FIELD *field);
+int set_field_back(FIELD *field, attr_t back);
+char field_pad(const FIELD *field);
+int set_field_pad(FIELD *field, char pad);
+unsigned field_opts(const FIELD *field);
+int set_field_opts(FIELD *field, unsigned opts);
+int field_opts_off(FIELD *field, unsigned opts);
+int field_opts_on(FIELD *field, unsigned opts);
+bool field_status(const FIELD *field);
+int set_field_status(FIELD *field, bool status);
+void *field_userptr(const FIELD *field);
+int set_field_userptr(FIELD *field, void *userptr);
+char *field_buffer(const FIELD *field, int buffer);
+int set_field_buffer(FIELD *field, int buffer, const char *value);
+int field_index(const FIELD *field);
+
+/* ------------------------------------------------------------------ */
+/* Form routines                                                       */
+/* ------------------------------------------------------------------ */
+FORM *new_form(FIELD **fields);
+void free_form(FORM *form);
+FIELD **form_fields(FORM *form);
+int set_form_fields(FORM *form, FIELD **fields);
+int field_count(FORM *form);
+int move_form(FORM *form, int frow, int fcol);
+
+WINDOW *form_win(FORM *form);
+int set_form_win(FORM *form, WINDOW *win);
+WINDOW *form_sub(FORM *form);
+int set_form_sub(FORM *form, WINDOW *sub);
+
+unsigned form_opts(FORM *form);
+int set_form_opts(FORM *form, unsigned opts);
+int form_opts_off(FORM *form, unsigned opts);
+int form_opts_on(FORM *form, unsigned opts);
+attr_t form_fore(FORM *form);
+int set_form_fore(FORM *form, attr_t fore);
+attr_t form_back(FORM *form);
+int set_form_back(FORM *form, attr_t back);
+char form_pad(FORM *form);
+int set_form_pad(FORM *form, char pad);
+
+int scale_form(const FORM *form, int *rows, int *cols);
+bool form_status(FORM *form);
+int set_form_status(FORM *form, bool status);
+void *form_userptr(FORM *form);
+int set_form_userptr(FORM *form, void *userptr);
+
+int form_page(FORM *form);
+int set_form_page(FORM *form, int page);
+FIELD *current_field(FORM *form);
+int set_current_field(FORM *form, FIELD *field);
+int post_form(FORM *form);
+int unpost_form(FORM *form);
+int form_driver(FORM *form, int c);
+const char *form_request_name(int request);
+int form_request_by_name(const char *name);
+
+#ifdef __cplusplus
+}
+#endif
+
+/* ================================================================== */
 /* Implementation (emitted when NCURSESPP_IMPLEMENTATION is defined)  */
 /* ================================================================== */
 #ifdef NCURSESPP_IMPLEMENTATION
@@ -2483,6 +2685,8 @@ int delwin(WINDOW *win) {
 static int ncp_wnoutrefresh_win(WINDOW *win) {
     if (!win)
         return ERR;
+    if (!ncp_back)
+        return OK;   /* screen not initialized (e.g. before initscr) */
     for (int y = 0; y < win->maxy; y++) {
         int sy = win->begy + y;
         if (sy < 0 || sy >= LINES)
@@ -8179,6 +8383,903 @@ int menu_request_by_name(const char *name)
     for (i = 0; i <= MAX_MENU_COMMAND - MIN_MENU_COMMAND; i++)
         if (strcmp(ncmen_request_names[i], buf) == 0) return MIN_MENU_COMMAND + i;
     return E_NO_MATCH;
+}
+
+/* ---- form library implementation ---- */
+
+#include <stdlib.h>
+#include <string.h>
+#include <ctype.h>
+#include <regex.h>
+
+/* ================================================================== */
+/* Internal structures                                                 */
+/* ================================================================== */
+
+/* Stored argument for FIELDTYPE (set via set_field_type varargs). */
+typedef struct {
+    int kind;             /* 1 alpha,2 alnum,3 enum,4 integer,5 numeric,
+                              6 regexp,7 ipv4,8 ipv6 */
+    int minw, maxw;
+    int precision;
+    long imin, imax;
+    double dmin, dmax;
+    const char **enumvals;
+    int case_sensitive;
+    int must_match;
+    char *regexp;
+} F_ARG;
+
+struct _FIELD {
+    int rows, cols;       /* visible size on screen */
+    int frow, fcol;       /* screen origin */
+    int nrow, ncol;       /* scroll offset into buffer for display */
+    int drows, dcols;     /* dynamic dimensions */
+    int maxgrowth;        /* offscreen growth allowance */
+    int nbuffers;
+    int just;
+    attr_t fore, back;
+    char pad;
+    unsigned opts;
+    int status;           /* buffer modified since last set_field_status */
+    void *userptr;
+    FIELDTYPE *type;
+    F_ARG *type_arg;
+    char **buf;           /* [nbuffers] */
+    int curcol;           /* cursor column (byte offset) inside buffer 0 */
+    int index;            /* -1 until attached to a form */
+    int page;
+    struct _FORM *form;
+};
+
+struct _FORM {
+    FIELD **field;
+    int maxfield;
+    int curfield;
+    int curpage;
+    int npages;
+    WINDOW *win, *sub;
+    attr_t fore, back;
+    char pad;
+    unsigned opts;
+    int status;
+    void *userptr;
+    int rows, cols;       /* computed extent (scale_form) */
+    int posted;
+    int ins_mode;
+};
+
+struct _FIELDTYPE { int id; };
+
+static FIELDTYPE ncfor_ft_alpha = {1}, ft_alnum = {2}, ft_enum = {3};
+static FIELDTYPE ncfor_ft_integer = {4}, ft_numeric = {5}, ft_regexp = {6};
+static FIELDTYPE ncfor_ft_ipv4 = {7}, ft_ipv6 = {8};
+
+FIELDTYPE *TYPE_ALPHA = &ncfor_ft_alpha;
+FIELDTYPE *TYPE_ALNUM = &ft_alnum;
+FIELDTYPE *TYPE_ENUM = &ft_enum;
+FIELDTYPE *TYPE_INTEGER = &ncfor_ft_integer;
+FIELDTYPE *TYPE_NUMERIC = &ft_numeric;
+FIELDTYPE *TYPE_REGEXP = &ft_regexp;
+FIELDTYPE *TYPE_IPV4 = &ncfor_ft_ipv4;
+FIELDTYPE *TYPE_IPV6 = &ft_ipv6;
+
+static char *ncfor_xstrdup(const char *s) {
+    size_t n = strlen(s) + 1;
+    char *p = malloc(n);
+    if (p) memcpy(p, s, n);
+    return p;
+}
+
+static int ncfor_strieq(const char *a, const char *b) {
+    while (*a && *b) {
+        if (tolower((unsigned char)*a) != tolower((unsigned char)*b))
+            return 0;
+        a++; b++;
+    }
+    return *a == *b;
+}
+
+/* ================================================================== */
+/* Field allocation / free                                             */
+/* ================================================================== */
+
+FIELD *new_field(int rows, int cols, int frow, int fcol,
+                 int offscreen, int nbuffers) {
+    if (rows <= 0 || cols <= 0) return NULL;
+    if (offscreen < 0) offscreen = 0;
+    if (nbuffers <= 0) nbuffers = 1;
+    FIELD *f = calloc(1, sizeof *f);
+    if (!f) return NULL;
+    f->rows = rows; f->cols = cols;
+    f->drows = rows; f->dcols = cols;
+    f->frow = frow; f->fcol = fcol;
+    f->nrow = f->ncol = 0;
+    f->maxgrowth = offscreen;
+    f->nbuffers = nbuffers;
+    f->just = NO_JUSTIFICATION;
+    f->fore = A_NORMAL; f->back = A_NORMAL;
+    f->pad = ' ';
+    f->opts = O_VISIBLE | O_ACTIVE | O_PUBLIC | O_EDIT |
+               O_AUTOSKIP | O_PASSOK | O_STATIC;
+    f->status = 0;
+    f->index = -1;
+    f->page = 0;
+    f->buf = calloc((size_t)nbuffers, sizeof(char *));
+    if (!f->buf) { free(f); return NULL; }
+    for (int i = 0; i < nbuffers; i++) {
+        f->buf[i] = calloc(1, 16);
+        if (!f->buf[i]) { /* release what we have */ 
+            for (int j = 0; j < i; j++) free(f->buf[j]);
+            free(f->buf); free(f); return NULL;
+        }
+        f->buf[i][0] = 0;
+    }
+    return f;
+}
+
+void free_field(FIELD *field) {
+    if (!field) return;
+    if (field->buf) {
+        for (int i = 0; i < field->nbuffers; i++)
+            free(field->buf[i]);
+        free(field->buf);
+    }
+    if (field->type_arg) {
+        if (field->type_arg->regexp) free(field->type_arg->regexp);
+        free(field->type_arg);
+    }
+    free(field);
+}
+
+FIELD *dup_field(FIELD *field, int frow, int fcol) {
+    if (!field) return NULL;
+    FIELD *f = new_field(field->rows, field->cols, frow, fcol,
+                         field->maxgrowth, field->nbuffers);
+    if (!f) return NULL;
+    f->nrow = field->nrow; f->ncol = field->ncol;
+    f->just = field->just;
+    f->fore = field->fore; f->back = field->back;
+    f->pad = field->pad;
+    f->opts = field->opts;
+    f->status = field->status;
+    f->userptr = field->userptr;
+    f->type = field->type;
+    if (field->type_arg) {
+        f->type_arg = malloc(sizeof(F_ARG));
+        if (f->type_arg) {
+            *f->type_arg = *field->type_arg;
+            if (field->type_arg->regexp) {
+                f->type_arg->regexp = ncfor_xstrdup(field->type_arg->regexp);
+            }
+        }
+    }
+    for (int i = 0; i < field->nbuffers; i++) {
+        free(f->buf[i]);
+        f->buf[i] = ncfor_xstrdup(field->buf[i]);
+    }
+    return f;
+}
+
+FIELD *link_field(FIELD *field, int frow, int fcol) {
+    /* link_field shares buffers in ncurses; to stay memory-safe we make a
+     * deep copy (semantically distinct, but simple and correct). */
+    return dup_field(field, frow, fcol);
+}
+
+int move_field(FIELD *field, int frow, int fcol) {
+    if (!field) return E_BAD_ARGUMENT;
+    if (field->form && field->form->posted) return E_POSTED;
+    field->frow = frow;
+    field->fcol = fcol;
+    return E_OK;
+}
+
+/* ================================================================== */
+/* Field types                                                         */
+/* ================================================================== */
+
+int set_field_type(FIELD *field, FIELDTYPE *type, ...) {
+    if (!field || !type) return E_BAD_ARGUMENT;
+    F_ARG *a = calloc(1, sizeof(F_ARG));
+    if (!a) return E_SYSTEM_ERROR;
+    va_list ap;
+    va_start(ap, type);
+    switch (type->id) {
+    case 1: case 2:
+        a->kind = type->id;
+        a->minw = va_arg(ap, int);
+        a->maxw = va_arg(ap, int);
+        break;
+    case 4:
+        a->kind = 4;
+        a->precision = va_arg(ap, int);
+        a->imin = va_arg(ap, long);
+        a->imax = va_arg(ap, long);
+        break;
+    case 5:
+        a->kind = 5;
+        a->precision = va_arg(ap, int);
+        a->dmin = va_arg(ap, double);
+        a->dmax = va_arg(ap, double);
+        break;
+    case 3:
+        a->kind = 3;
+        a->enumvals = va_arg(ap, const char **);
+        a->case_sensitive = va_arg(ap, int);
+        a->must_match = va_arg(ap, int);
+        break;
+    case 6:
+        a->kind = 6;
+        a->regexp = ncfor_xstrdup(va_arg(ap, const char *));
+        break;
+    case 7: a->kind = 7; break;
+    case 8: a->kind = 8; break;
+    default:
+        va_end(ap);
+        free(a);
+        return E_BAD_ARGUMENT;
+    }
+    va_end(ap);
+    if (field->type_arg) {
+        if (field->type_arg->regexp) free(field->type_arg->regexp);
+        free(field->type_arg);
+    }
+    field->type = type;
+    field->type_arg = a;
+    return E_OK;
+}
+
+FIELDTYPE *field_type(FIELD *field) {
+    return field ? field->type : NULL;
+}
+
+void *field_arg(FIELD *field) {
+    return field ? (void *)field->type_arg : NULL;
+}
+
+static int ncfor_field_matches_enum(const FIELD *f, const char *s, int *which) {
+    F_ARG *a = f->type_arg;
+    if (!a || a->kind != 3 || !a->enumvals) return 0;
+    for (int i = 0; a->enumvals[i]; i++) {
+        int eq = a->case_sensitive
+                ? strcmp(s, a->enumvals[i]) == 0
+                : ncfor_strieq(s, a->enumvals[i]);
+        if (eq) { if (which) *which = i; return 1; }
+    }
+    return 0;
+}
+
+static int ncfor_validate_field(const FIELD *f) {
+    if (!f || !f->type || !f->type_arg) return 1;
+    F_ARG *a = f->type_arg;
+    const char *s = f->buf[0];
+    if (a->kind == 1 || a->kind == 2) {
+        int n = 0;
+        for (const char *p = s; *p; p++) {
+            int ok = (a->kind == 1) ? isalpha((unsigned char)*p)
+                                     : isalnum((unsigned char)*p);
+            if (!ok) return 0;
+            n++;
+        }
+        if (a->maxw > 0 && n > a->maxw) return 0;
+        if (n < a->minw) return 0;
+    } else if (a->kind == 4) {
+        char *end = NULL;
+        long v = strtol(s, &end, 10);
+        if (end == s) return 0;
+        if (v < a->imin || v > a->imax) return 0;
+    } else if (a->kind == 5) {
+        char *end = NULL;
+        double v = strtod(s, &end);
+        if (end == s) return 0;
+        if (v < a->dmin || v > a->dmax) return 0;
+    } else if (a->kind == 3) {
+        if (!a->must_match) return 1;
+        if (!ncfor_field_matches_enum(f, s, NULL)) return 0;
+    } else if (a->kind == 6) {
+        if (!a->regexp) return 1;
+        regex_t re;
+        if (regcomp(&re, a->regexp, REG_EXTENDED | REG_NOSUB) != 0) return 0;
+        int r = regexec(&re, s, 0, NULL, 0);
+        regfree(&re);
+        if (r != 0) return 0;
+    } else if (a->kind == 7) {
+        regex_t re;
+        if (regcomp(&re,
+                    "^([0-9]{1,3})\\.([0-9]{1,3})\\.([0-9]{1,3})\\.([0-9]{1,3})$",
+                    REG_EXTENDED | REG_NOSUB) != 0) return 1;
+        int r = regexec(&re, s, 0, NULL, 0);
+        regfree(&re);
+        if (r != 0) return 0;
+    } else if (a->kind == 8) {
+        regex_t re;
+        if (regcomp(&re,
+                    "^([0-9a-fA-F]{0,4}:){2,7}[0-9a-fA-F]{0,4}$",
+                    REG_EXTENDED | REG_NOSUB) != 0) return 1;
+        int r = regexec(&re, s, 0, NULL, 0);
+        regfree(&re);
+        if (r != 0) return 0;
+    }
+    return 1;
+}
+
+/* ================================================================== */
+/* Field info / attributes / options / buffers                         */
+/* ================================================================== */
+
+int field_info(const FIELD *field, int *rows, int *cols,
+               int *frow, int *fcol, int *nrow, int *ncol) {
+    if (!field) return E_BAD_ARGUMENT;
+    if (rows) *rows = field->rows;
+    if (cols) *cols = field->cols;
+    if (frow) *frow = field->frow;
+    if (fcol) *fcol = field->fcol;
+    if (nrow) *nrow = field->nrow;
+    if (ncol) *ncol = field->ncol;
+    return E_OK;
+}
+
+int dynamic_field_info(const FIELD *field, int *rows, int *cols, int *max) {
+    if (!field) return E_BAD_ARGUMENT;
+    if (rows) *rows = field->drows;
+    if (cols) *cols = field->dcols;
+    if (max) *max = field->maxgrowth;
+    return E_OK;
+}
+
+int set_max_field(FIELD *field, int max) {
+    if (!field) return E_BAD_ARGUMENT;
+    if (field->form && field->form->posted) return E_POSTED;
+    if (max < 0) max = 0;
+    field->maxgrowth = max;
+    field->dcols = field->cols + max;
+    return E_OK;
+}
+
+int field_just(const FIELD *field) { return field ? field->just : NO_JUSTIFICATION; }
+int set_field_just(FIELD *field, int just) {
+    if (!field) return E_BAD_ARGUMENT;
+    if (just < NO_JUSTIFICATION || just > JUSTIFY_RIGHT) return E_BAD_ARGUMENT;
+    field->just = just;
+    return E_OK;
+}
+
+attr_t field_fore(const FIELD *field) { return field ? field->fore : A_NORMAL; }
+int set_field_fore(FIELD *field, attr_t fore) {
+    if (!field) return E_BAD_ARGUMENT;
+    field->fore = fore;
+    return E_OK;
+}
+attr_t field_back(const FIELD *field) { return field ? field->back : A_NORMAL; }
+int set_field_back(FIELD *field, attr_t back) {
+    if (!field) return E_BAD_ARGUMENT;
+    field->back = back;
+    return E_OK;
+}
+char field_pad(const FIELD *field) { return field ? field->pad : ' '; }
+int set_field_pad(FIELD *field, char pad) {
+    if (!field) return E_BAD_ARGUMENT;
+    field->pad = pad;
+    return E_OK;
+}
+
+unsigned field_opts(const FIELD *field) { return field ? field->opts : 0; }
+int set_field_opts(FIELD *field, unsigned opts) {
+    if (!field) return E_BAD_ARGUMENT;
+    field->opts = opts;
+    return E_OK;
+}
+int field_opts_off(FIELD *field, unsigned opts) {
+    if (!field) return E_BAD_ARGUMENT;
+    field->opts &= ~opts;
+    return E_OK;
+}
+int field_opts_on(FIELD *field, unsigned opts) {
+    if (!field) return E_BAD_ARGUMENT;
+    field->opts |= opts;
+    return E_OK;
+}
+
+bool field_status(const FIELD *field) { return field ? (field->status != 0) : FALSE; }
+int set_field_status(FIELD *field, bool status) {
+    if (!field) return E_BAD_ARGUMENT;
+    field->status = status ? 1 : 0;
+    return E_OK;
+}
+void *field_userptr(const FIELD *field) { return field ? field->userptr : NULL; }
+int set_field_userptr(FIELD *field, void *userptr) {
+    if (!field) return E_BAD_ARGUMENT;
+    field->userptr = userptr;
+    return E_OK;
+}
+
+char *field_buffer(const FIELD *field, int buffer) {
+    if (!field || buffer < 0 || buffer >= field->nbuffers) return NULL;
+    return field->buf[buffer];
+}
+
+int set_field_buffer(FIELD *field, int buffer, const char *value) {
+    if (!field || !value) return E_BAD_ARGUMENT;
+    if (buffer < 0 || buffer >= field->nbuffers) return E_BAD_ARGUMENT;
+    char *p = ncfor_xstrdup(value);
+    if (!p) return E_SYSTEM_ERROR;
+    free(field->buf[buffer]);
+    field->buf[buffer] = p;
+    if (buffer == 0) {
+        field->curcol = 0;
+        field->status = 1;
+    }
+    return E_OK;
+}
+
+int field_index(const FIELD *field) { return field ? field->index : -1; }
+
+/* ================================================================== */
+/* Form management                                                     */
+/* ================================================================== */
+
+FORM *new_form(FIELD **fields) {
+    FORM *fo = calloc(1, sizeof *fo);
+    if (!fo) return NULL;
+    fo->fore = A_NORMAL; fo->back = A_NORMAL;
+    fo->pad = ' ';
+    fo->opts = O_NL_OVERLOAD | O_BS_OVERLOAD;
+    fo->curfield = 0; fo->curpage = 0; fo->npages = 1;
+    fo->rows = 1; fo->cols = 1;
+    if (fields) {
+        int n = 0;
+        while (fields[n]) n++;
+        int nn = 0;
+        for (int i = 0; i < n; i++) if (fields[i]) nn++;
+        if (nn == 0) { free(fo); return NULL; }
+        fo->field = calloc((size_t)(nn + 1), sizeof(FIELD *));
+        if (!fo->field) { free(fo); return NULL; }
+        int k = 0;
+        int maxr = 0, maxc = 0;
+        for (int i = 0; i < n; i++) {
+            if (!fields[i]) continue;
+            fo->field[k++] = fields[i];
+        }
+        fo->field[k] = NULL;
+        fo->maxfield = nn;
+        for (int i = 0; i < nn; i++) {
+            FIELD *f = fo->field[i];
+            f->form = fo;
+            f->index = i;
+            f->page = 0;
+            int br = f->frow + f->rows;
+            int bc = f->fcol + f->cols;
+            if (br > maxr) maxr = br;
+            if (bc > maxc) maxc = bc;
+        }
+        fo->rows = maxr > 0 ? maxr : 1;
+        fo->cols = maxc > 0 ? maxc : 1;
+    }
+    return fo;
+}
+
+void free_form(FORM *form) {
+    if (!form) return;
+    if (form->field) {
+        for (int i = 0; i < form->maxfield; i++) {
+            if (form->field[i]) {
+                form->field[i]->form = NULL;
+                form->field[i]->index = -1;
+            }
+        }
+        free(form->field);
+    }
+    free(form);
+}
+
+FIELD **form_fields(FORM *form) { return form ? form->field : NULL; }
+
+int set_form_fields(FORM *form, FIELD **fields) {
+    if (!form) return E_BAD_ARGUMENT;
+    if (form->posted) return E_POSTED;
+    if (form->field) {
+        for (int i = 0; i < form->maxfield; i++)
+            if (form->field[i]) {
+                form->field[i]->form = NULL;
+                form->field[i]->index = -1;
+            }
+        free(form->field);
+        form->field = NULL;
+        form->maxfield = 0;
+    }
+    form->curfield = 0;
+    form->rows = 1; form->cols = 1;
+    if (fields) {
+        int n = 0;
+        while (fields[n]) n++;
+        int nn = 0;
+        for (int i = 0; i < n; i++) if (fields[i]) nn++;
+        if (nn == 0) return E_OK;
+        form->field = calloc((size_t)(nn + 1), sizeof(FIELD *));
+        if (!form->field) return E_SYSTEM_ERROR;
+        int k = 0;
+        int maxr = 0, maxc = 0;
+        for (int i = 0; i < n; i++) if (fields[i]) form->field[k++] = fields[i];
+        form->field[k] = NULL;
+        form->maxfield = nn;
+        for (int i = 0; i < nn; i++) {
+            FIELD *f = form->field[i];
+            f->form = form; f->index = i; f->page = 0;
+            int br = f->frow + f->rows, bc = f->fcol + f->cols;
+            if (br > maxr) maxr = br;
+            if (bc > maxc) maxc = bc;
+        }
+        form->rows = maxr > 0 ? maxr : 1;
+        form->cols = maxc > 0 ? maxc : 1;
+    }
+    return E_OK;
+}
+
+int field_count(FORM *form) { return form ? form->maxfield : 0; }
+
+int move_form(FORM *form, int frow, int fcol) {
+    if (!form) return E_BAD_ARGUMENT;
+    if (form->posted) return E_POSTED;
+    /* move the whole form is unusual; we just accept and store nothing.
+       (ncurses moves the form window on the physical screen). */
+    (void)frow; (void)fcol;
+    return E_OK;
+}
+
+WINDOW *form_win(FORM *form) { return form ? form->win : NULL; }
+int set_form_win(FORM *form, WINDOW *win) {
+    if (!form) return E_BAD_ARGUMENT;
+    if (form->posted) return E_POSTED;
+    form->win = win;
+    return E_OK;
+}
+WINDOW *form_sub(FORM *form) { return form ? form->sub : NULL; }
+int set_form_sub(FORM *form, WINDOW *sub) {
+    if (!form) return E_BAD_ARGUMENT;
+    if (form->posted) return E_POSTED;
+    form->sub = sub;
+    return E_OK;
+}
+
+unsigned form_opts(FORM *form) { return form ? form->opts : 0; }
+int set_form_opts(FORM *form, unsigned opts) {
+    if (!form) return E_BAD_ARGUMENT;
+    form->opts = opts;
+    return E_OK;
+}
+int form_opts_off(FORM *form, unsigned opts) {
+    if (!form) return E_BAD_ARGUMENT;
+    form->opts &= ~opts;
+    return E_OK;
+}
+int form_opts_on(FORM *form, unsigned opts) {
+    if (!form) return E_BAD_ARGUMENT;
+    form->opts |= opts;
+    return E_OK;
+}
+attr_t form_fore(FORM *form) { return form ? form->fore : A_NORMAL; }
+int set_form_fore(FORM *form, attr_t fore) {
+    if (!form) return E_BAD_ARGUMENT;
+    form->fore = fore; return E_OK;
+}
+attr_t form_back(FORM *form) { return form ? form->back : A_NORMAL; }
+int set_form_back(FORM *form, attr_t back) {
+    if (!form) return E_BAD_ARGUMENT;
+    form->back = back; return E_OK;
+}
+char form_pad(FORM *form) { return form ? form->pad : ' '; }
+int set_form_pad(FORM *form, char pad) {
+    if (!form) return E_BAD_ARGUMENT;
+    form->pad = pad; return E_OK;
+}
+
+int scale_form(const FORM *form, int *rows, int *cols) {
+    if (!form) return E_BAD_ARGUMENT;
+    if (!form->field || form->maxfield == 0) return E_NOT_CONNECTED;
+    if (rows) *rows = form->rows;
+    if (cols) *cols = form->cols;
+    return E_OK;
+}
+
+bool form_status(FORM *form) { return form ? (form->status != 0) : FALSE; }
+int set_form_status(FORM *form, bool status) {
+    if (!form) return E_BAD_ARGUMENT;
+    form->status = status ? 1 : 0;
+    return E_OK;
+}
+void *form_userptr(FORM *form) { return form ? form->userptr : NULL; }
+int set_form_userptr(FORM *form, void *userptr) {
+    if (!form) return E_BAD_ARGUMENT;
+    form->userptr = userptr;
+    return E_OK;
+}
+
+int form_page(FORM *form) { return form ? form->curpage : 0; }
+int set_form_page(FORM *form, int page) {
+    if (!form) return E_BAD_ARGUMENT;
+    if (page < 0 || page >= form->npages) return E_BAD_ARGUMENT;
+    form->curpage = page;
+    return E_OK;
+}
+
+FIELD *current_field(FORM *form) {
+    if (!form || !form->field || form->curfield < 0 ||
+        form->curfield >= form->maxfield)
+        return NULL;
+    return form->field[form->curfield];
+}
+
+int set_current_field(FORM *form, FIELD *field) {
+    if (!form || !field) return E_BAD_ARGUMENT;
+    for (int i = 0; i < form->maxfield; i++) {
+        if (form->field[i] == field) {
+            form->curfield = i;
+            return E_OK;
+        }
+    }
+    return E_BAD_ARGUMENT;
+}
+
+/* ================================================================== */
+/* Rendering                                                           */
+/* ================================================================== */
+
+static int ncfor_render_field(FORM *fo, FIELD *f) {
+    if (!fo || !f || !fo->sub) return E_OK;
+    if (!(f->opts & O_VISIBLE)) return E_OK;
+    WINDOW *w = fo->sub;
+    int y = f->frow, x = f->fcol;
+    attr_t a = (f->fore | f->back);
+    /* blank the area with the padding character */
+    wattron(w, a);
+    for (int r = 0; r < f->rows; r++)
+        for (int c = 0; c < f->cols; c++)
+            mvwaddch(w, y + r, x + c, f->pad);
+    wattroff(w, a);
+    /* draw buffer 0, wrapping across rows */
+    const char *s = f->buf[0];
+    int len = (int)strlen(s);
+    int pos = 0;
+    wattron(w, a);
+    for (int r = 0; r < f->rows && pos < len; r++) {
+        for (int c = 0; c < f->cols && pos < len; c++, pos++) {
+            mvwaddch(w, y + r, x + c, (unsigned char)s[pos]);
+        }
+    }
+    wattroff(w, a);
+    return E_OK;
+}
+
+/* ================================================================== */
+/* Post / unpost                                                       */
+/* ================================================================== */
+
+int post_form(FORM *form) {
+    if (!form) return E_BAD_ARGUMENT;
+    if (form->posted) return E_POSTED;
+    if (!form->field || form->maxfield == 0) return E_NOT_CONNECTED;
+    if (!form->win) form->win = stdscr;
+    if (!form->sub) form->sub = form->win;
+    form->posted = 1;
+    for (int i = 0; i < form->maxfield; i++)
+        if (form->field[i]) ncfor_render_field(form, form->field[i]);
+    wnoutrefresh(form->sub);
+    doupdate();
+    return E_OK;
+}
+
+int unpost_form(FORM *form) {
+    if (!form) return E_BAD_ARGUMENT;
+    if (!form->posted) return E_NOT_POSTED;
+    form->posted = 0;
+    return E_OK;
+}
+
+/* ================================================================== */
+/* Buffer editing helpers                                              */
+/* ================================================================== */
+
+static void ncfor_buf_insert_byte(FIELD *f, int pos, char ch) {
+    size_t len = strlen(f->buf[0]);
+    if (pos < 0) pos = 0;
+    if (pos > (int)len) pos = (int)len;
+    char *b = f->buf[0];
+    size_t cap = strlen(b) + 2;
+    char *nb = malloc(cap);
+    if (!nb) return;
+    memcpy(nb, b, (size_t)pos);
+    nb[pos] = ch;
+    memcpy(nb + pos + 1, b + pos, len - (size_t)pos + 1);
+    free(f->buf[0]);
+    f->buf[0] = nb;
+    f->status = 1;
+}
+
+static void ncfor_buf_delete_at(FIELD *f, int pos) {
+    size_t len = strlen(f->buf[0]);
+    if (pos < 0 || pos >= (int)len) return;
+    memmove(f->buf[0] + pos, f->buf[0] + pos + 1, len - (size_t)pos);
+    f->status = 1;
+}
+
+/* ================================================================== */
+/* Driver                                                              */
+/* ================================================================== */
+
+static int ncfor_enum_choice_rotate(FIELD *f, int dir) {
+    F_ARG *a = f->type_arg;
+    if (!a || a->kind != 3 || !a->enumvals) return 0;
+    int n = 0;
+    while (a->enumvals[n]) n++;
+    if (n == 0) return 0;
+    int cur = 0;
+    ncfor_field_matches_enum(f, f->buf[0], &cur);
+    cur = (cur + dir + n) % n;
+    set_field_buffer(f, 0, a->enumvals[cur]);
+    return 1;
+}
+
+int form_driver(FORM *form, int c) {
+    if (!form) return E_BAD_ARGUMENT;
+    if (!form->posted) return E_NOT_POSTED;
+    FIELD *f = current_field(form);
+    if (!f) return E_REQUEST_DENIED;
+
+    if (c >= REQ_FIRST) {
+        switch (c) {
+        case REQ_NEXT_FIELD:
+            if (form->curfield + 1 < form->maxfield) form->curfield++;
+            else if (form->opts & O_NL_OVERLOAD) form->curfield = 0;
+            else return E_REQUEST_DENIED;
+            break;
+        case REQ_PREV_FIELD:
+            if (form->curfield > 0) form->curfield--;
+            else if (form->opts & O_NL_OVERLOAD)
+                form->curfield = form->maxfield - 1;
+            else return E_REQUEST_DENIED;
+            break;
+        case REQ_FIRST_FIELD: form->curfield = 0; break;
+        case REQ_LAST_FIELD: form->curfield = form->maxfield - 1; break;
+        case REQ_LEFT_CHAR: if (f->curcol > 0) f->curcol--; break;
+        case REQ_RIGHT_CHAR:
+            if (f->curcol < (int)strlen(f->buf[0])) f->curcol++;
+            break;
+        case REQ_NEXT_CHAR:
+            if (f->curcol < (int)strlen(f->buf[0])) f->curcol++;
+            break;
+        case REQ_PREV_CHAR: if (f->curcol > 0) f->curcol--; break;
+        case REQ_INS_CHAR:
+            if (f->opts & O_EDIT) ncfor_buf_insert_byte(f, f->curcol, ' ');
+            break;
+        case REQ_DEL_CHAR:
+            if (f->opts & O_EDIT) ncfor_buf_delete_at(f, f->curcol);
+            break;
+        case REQ_DEL_PREV:
+            if (f->opts & O_EDIT) {
+                if (f->curcol > 0) { f->curcol--; ncfor_buf_delete_at(f, f->curcol); }
+            }
+            break;
+        case REQ_CLR_FIELD:
+            f->buf[0][0] = 0;
+            f->curcol = 0;
+            f->status = 1;
+            break;
+        case REQ_OVL_MODE: form->ins_mode = 0; break;
+        case REQ_INS_MODE: form->ins_mode = 1; break;
+        case REQ_NEXT_CHOICE:
+            if (!(f->opts & O_ACTIVE)) return E_REQUEST_DENIED;
+            ncfor_enum_choice_rotate(f, +1);
+            break;
+        case REQ_PREV_CHOICE:
+            if (!(f->opts & O_ACTIVE)) return E_REQUEST_DENIED;
+            ncfor_enum_choice_rotate(f, -1);
+            break;
+        case REQ_VALIDATION:
+            if (!ncfor_validate_field(f)) return E_REQUEST_DENIED;
+            break;
+        default:
+            return E_UNKNOWN_COMMAND;
+        }
+        ncfor_render_field(form, current_field(form));
+        wnoutrefresh(form->sub);
+        return E_OK;
+    }
+
+    /* ordinary input */
+    if (c >= KEY_MIN) {
+        switch (c) {
+        case KEY_DOWN: case KEY_NPAGE: case KEY_ENTER:
+            return form_driver(form, REQ_NEXT_FIELD);
+        case KEY_UP: case KEY_PPAGE:
+            return form_driver(form, REQ_PREV_FIELD);
+        case KEY_BTAB:
+            return form_driver(form, REQ_PREV_FIELD);
+        case KEY_LEFT:
+            return form_driver(form, REQ_LEFT_CHAR);
+        case KEY_RIGHT:
+            return form_driver(form, REQ_RIGHT_CHAR);
+        case KEY_BACKSPACE: case 127:
+            return form_driver(form, REQ_DEL_PREV);
+        case KEY_DC:
+            return form_driver(form, REQ_DEL_CHAR);
+        case KEY_IC:
+            form->ins_mode = !form->ins_mode;
+            break;
+        case KEY_F(1): case KEY_F(2): case KEY_F(3): case KEY_F(4):
+            return E_REQUEST_DENIED;
+        default:
+            return E_UNKNOWN_COMMAND;
+        }
+    } else if (c >= 32 && c < 127) {
+        if (!(f->opts & O_EDIT)) return E_REQUEST_DENIED;
+        if (!(f->opts & O_PUBLIC) && c >= 32) { /* masked field: no echo */ }
+        size_t len = strlen(f->buf[0]);
+        if (form->ins_mode) {
+            ncfor_buf_insert_byte(f, f->curcol, (char)c);
+            f->curcol++;
+        } else {
+            if (f->curcol < (int)len) {
+                f->buf[0][f->curcol] = (char)c;
+                f->curcol++;
+                f->status = 1;
+            } else {
+                ncfor_buf_insert_byte(f, f->curcol, (char)c);
+                f->curcol++;
+            }
+        }
+    } else if (c == '\n' || c == '\r') {
+        return form_driver(form, REQ_NEXT_FIELD);
+    } else {
+        return E_UNKNOWN_COMMAND;
+    }
+
+    ncfor_render_field(form, f);
+    wnoutrefresh(form->sub);
+    return E_OK;
+}
+
+/* ================================================================== */
+/* Request names                                                       */
+/* ================================================================== */
+
+static const char *ncfor_request_name(int r) {
+    switch (r) {
+    case REQ_NEXT_FIELD: return "REQ_NEXT_FIELD";
+    case REQ_PREV_FIELD: return "REQ_PREV_FIELD";
+    case REQ_FIRST_FIELD: return "REQ_FIRST_FIELD";
+    case REQ_LAST_FIELD: return "REQ_LAST_FIELD";
+    case REQ_NEXT_CHAR: return "REQ_NEXT_CHAR";
+    case REQ_PREV_CHAR: return "REQ_PREV_CHAR";
+    case REQ_LEFT_CHAR: return "REQ_LEFT_CHAR";
+    case REQ_RIGHT_CHAR: return "REQ_RIGHT_CHAR";
+    case REQ_UP_CHAR: return "REQ_UP_CHAR";
+    case REQ_DOWN_CHAR: return "REQ_DOWN_CHAR";
+    case REQ_INS_CHAR: return "REQ_INS_CHAR";
+    case REQ_DEL_CHAR: return "REQ_DEL_CHAR";
+    case REQ_DEL_PREV: return "REQ_DEL_PREV";
+    case REQ_CLR_FIELD: return "REQ_CLR_FIELD";
+    case REQ_OVL_MODE: return "REQ_OVL_MODE";
+    case REQ_INS_MODE: return "REQ_INS_MODE";
+    case REQ_NEXT_CHOICE: return "REQ_NEXT_CHOICE";
+    case REQ_PREV_CHOICE: return "REQ_PREV_CHOICE";
+    case REQ_VALIDATION: return "REQ_VALIDATION";
+    default: return NULL;
+    }
+}
+
+const char *form_request_name(int request) {
+    const char *n = ncfor_request_name(request);
+    return n ? n : "UNKNOWN_REQUEST";
+}
+
+int form_request_by_name(const char *name) {
+    if (!name) return E_BAD_ARGUMENT;
+    for (int r = REQ_FIRST + 1; r <= REQ_LAST; r++) {
+        const char *n = ncfor_request_name(r);
+        if (n && strcmp(n, name) == 0) return r;
+    }
+    return E_BAD_ARGUMENT;
 }
 
 #ifdef __cplusplus

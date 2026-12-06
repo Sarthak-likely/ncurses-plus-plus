@@ -2,7 +2,8 @@
 
 `ncursespp.h` is a **single-file** C11 library: a lightweight, modern,
 **source-compatible re-implementation of the ncurses(3X) API** (narrow +
-wide-character "ncursesw" interfaces), plus the panel and menu companion
+wide-character "ncursesw" interfaces), plus the panel, menu, and form
+companion
 libraries. It talks to the terminal directly with POSIX
 `<termios.h>`, `<sys/ioctl.h>`, `<poll.h>`, and VT100/xterm ANSI escape
 sequences — **no terminfo database, no libncurses, no external dependencies**.
@@ -74,6 +75,12 @@ The header implements ~500 functions across the full ncurses core:
 - **Low-level terminfo/termcap emulation** — `setupterm`, `tigetstr`/
   `tigetnum`/`tigetflag`, `tparm`/`tiparm`, `tputs`/`putp`, `vidput`/
   `vidattr`, `mvcur`, `tgetent`/`tgetflag`/`tgetnum`/`tgetstr`/`tgoto`.
+- **Forms** — `new_form`, `new_field`, `post_form`/`unpost_form`,
+  `form_driver` (REQ_* requests + printable input), `scale_form`,
+  `set_form_win`/`set_form_sub`, field types `TYPE_ALPHA`/`TYPE_ALNUM`/
+  `TYPE_ENUM`/`TYPE_INTEGER`/`TYPE_NUMERIC`/`TYPE_REGEXP`/`TYPE_IPV4`/
+  `TYPE_IPV6`, field/form attributes, options, buffers (`field_buffer`/
+  `set_field_buffer`), and justification.
 - **Misc** — `beep`/`flash`, `baudrate`, `erasechar`/`killchar`,
   `has_ic`/`has_il`, `longname`/`termname`/`termattrs`/`term_attrs`,
   `putwin`/`getwin`, `scr_dump`/`scr_restore`/`scr_init`/`scr_set`,
